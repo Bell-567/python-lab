@@ -10,8 +10,12 @@
 |---|---|
 | `20244081112_杨俊堃_hw01.ipynb` | 作业1：Data Types, Functions and Conditionals |
 | `20244081112_杨俊堃_hw02.ipynb` | 作业2：列表，字典和类 |
+| `20244081112_杨俊堃_hw03.ipynb` | 作业3：NumPy、Matplotlib 与 pandas |
 | `20244081112_杨俊堃_exp01.ipynb` | 实验报告01：Python数据处理A |
 | `20244081112_杨俊堃_exp02.ipynb` | 实验报告02：NumPy、SciPy、Matplotlib 与 pandas 数据处理 |
+| `20244081112_杨俊堃_exp03.ipynb` | 实验报告03：正则表达式与网络结构化数据 |
+| `iris.csv` | 作业3 的输入数据（UCI Iris，150 行，第 35、38 行含题面所述错误值） |
+| `iris_corrected.csv` | 作业3 输出的更正与扩展数据，由 Notebook 生成 |
 | `student_utils.py` | 实验4 第7题要求的工具模块，由 Notebook 自动生成 |
 | `exp01_data/` | 实验4 的文件读写产物，由 Notebook 自动生成 |
 
@@ -28,6 +32,16 @@
 - **列表**：`list_reverse` 检查类型并返回新列表；`is_sorted` 用迭代器**只遍历一次**，复杂度 O(n)
 - **元组向量**：`vec_scalar_mult`、`vec_inner_product`（返回 `float`）、`check_valid_mx`、`mx_vec_mult`。类型错误抛 `TypeError`，长度/维度不一致抛 `ValueError`
 - **`Vector` 类**：`dim` 与 `elements` 为实例属性；比较运算符按元组字典序，维度不同抛异常；`dot()` 求内积；支持 `2*v`、`v*2` 与逐元素 `v*w`
+
+## 作业3 要点
+
+| 部分 | 内容与结论 |
+|---|---|
+| 半圆定律 | `wigner_density` 用 `numpy.sqrt` 实现半圆密度；`generate_wigner` 生成方差 $1/n$ 的对称 Wigner 矩阵，非整数抛 `TypeError`、非正数抛 `ValueError`；`get_spectrum` 用 `eigvalsh` 取升序特征值；$n=100,200,500,1000$ 的标准化直方图显示 $n\approx200$ 起拟合较好，KS 统计量 $D$ 从 0.0220 降到 0.0030 |
+| 生命游戏 | `is_valid_board` 校验二维 0/1 数组；`gol_step` 用 8 次 `np.roll` 计数邻居并实现环绕边界；`draw_gol_board` 以黑/白方格显示。横闪灯周期为 2，2×2 方块稳定，滑翔机每 4 步平移一格 |
+| pandas | 读入 150×5 的 `iris.csv`；用 `.loc` 更正索引 34、37 两行；新增 `Petal.Ratio`、`Sepal.Ratio`；保存 `iris_corrected.csv`；按 `Species` 一次聚合五个统计量（setosa 花瓣长宽比均值约 6.91，萼片比约 1.47） |
+
+所有随机过程固定种子 `2024`；图表直接在 Notebook 中显示。`iris.csv` 为 UCI Iris 原始数据（`iris.data` 版本），第 35、38 行的错误值与题面完全对应，`bezdekIris.data` 的更正结果也与题面一致。
 
 ## 实验报告01 要点
 
@@ -47,19 +61,29 @@
 
 实验2 的图表用 Matplotlib 直接在 Notebook 内显示，**未保存任何文件**；所有随机过程固定种子 `2024`，结果可复现。
 
+## 实验报告03 要点
+
+| 实验 | 内容与结论 |
+|---|---|
+| 1 | `\d+`、`\s+`、`\bcat\b` 的基础匹配；选择分支区分大小写；交替分支**最左优先**，把短分支写在前面会在 `aaaa` 上得到四个 `a`，把 `aaa` 写在前面则得到 `['aaa', 'a']`；`*`、`+`、`?`、`{2}`、`{1,2}` 五个量词的匹配差异 |
+| 2 | 捕获组提取邮箱用户名与域名；`\b(\w+)\s+\1\b` 用后向引用找出 `cat cat`、`bird bird`；`re.sub()` 把三种日期分隔符统一转成“月-日-年”；把两种电话格式统一为 `(123) 456-7890` |
+| 3 | 用 `BeautifulSoup(html_doc, "html.parser")` 构建解析树；`find_all()` 取得两个 `class="course"` 段落和两个链接；`get_text()` 对比整页、单段落、单链接的文本差异 |
+
+本实验只解析题面内嵌的 HTML 字符串，不访问网络；所有匹配结果与解析结果均在 Notebook 中输出。
+
 ## 运行环境
 
 独立 conda 虚拟环境（Python 3.9），未使用 base 环境。
 
 ```bash
-conda create -n exp01 python=3.9 ipykernel notebook jupyterlab numpy pandas scipy matplotlib
+conda create -n exp01 python=3.9 ipykernel notebook jupyterlab numpy pandas scipy matplotlib beautifulsoup4
 conda activate exp01
 jupyter lab
 ```
 
 打开的 Notebook 使用的内核为 `Python 3 (exp01)`。执行前请重启内核并运行全部代码，
-`exp01_data/` 与 `student_utils.py` 会自动重新生成。
+`exp01_data/`、`student_utils.py` 与 `iris_corrected.csv` 会自动重新生成。
 
 ## 备注
 
-课程讲义 PDF 未包含在本仓库中。
+课程讲义文件未包含在本仓库中。
