@@ -12,6 +12,7 @@
 | `20244081112_杨俊堃_hw02.ipynb` | 作业2：列表，字典和类 |
 | `20244081112_杨俊堃_hw03.ipynb` | 作业3：NumPy、Matplotlib 与 pandas |
 | `20244081112_杨俊堃_hw04.ipynb` | 作业4：正则表达式与结构化网页数据 |
+| `20244081112_杨俊堃_hw05.ipynb` | 作业5：UNIX/Linux 命令与文件处理 |
 | `20244081112_杨俊堃_hw06.ipynb` | 作业6：SQL 数据库 |
 | `20244081112_杨俊堃_exp01.ipynb` | 实验报告01：Python数据处理A |
 | `20244081112_杨俊堃_exp02.ipynb` | 实验报告02：NumPy、SciPy、Matplotlib 与 pandas 数据处理 |
@@ -21,6 +22,7 @@
 | `iris_corrected.csv` | 作业3 输出的更正与扩展数据，由 Notebook 生成 |
 | `Chinook_Sqlite.sqlite` | 作业6 使用的 Chinook SQLite 示例数据库（11 张表） |
 | `big10.db` | 作业6 热身题生成的 SQLite 数据库，由 Notebook 自动重建 |
+| `hw05_data/` | 作业5 在 WSL Ubuntu 中生成的文本、分割文件与 Shell 脚本产物 |
 | `student_utils.py` | 实验4 第7题要求的工具模块，由 Notebook 自动生成 |
 | `exp01_data/` | 实验4 的文件读写产物，由 Notebook 自动生成 |
 
@@ -58,6 +60,16 @@
 | 网页检索 | `requests` + `BeautifulSoup(..., "html.parser")`；`retrieve_climate_table` 与 `list_climate_table_row_names` |
 | 实测页面 | 2026-12-15 访问 USClimateData（Madison、Boston）与 Weather2Travel（Madison、Harbin）；维基百科连接超时，按题面要求改用可访问页面并说明了异常 |
 | 异常测试 | 无气候表格返回 `None`；404 抛 `HTTPError`；无效域名抛 `RequestException`；非字符串抛 `TypeError` |
+
+## 作业5 要点
+
+本作业使用 Python `subprocess` 在 **WSL2 Ubuntu 24.04（Linux）** 中运行 Shell 命令与脚本，产物位于 `hw05_data/`：
+
+| 部分 | 内容与结果 |
+|---|---|
+| 文件分割与统计 | `wget` 获取 Moby Dick 文本（22655 行）；`split mobydick.txt` 默认生成 23 个 `xaa`…`xaw` 文件，每个 1000 行、最后一个 655 行；`wc -l` 验证小文件行数合计等于原文件；`split mobydick.txt part-` 生成并列出 23 个 `part-*` 文件 |
+| 自动化文本处理 | `grep Mountains` 提取 6 行到 `mobydick.Lines-with-Mountains.txt`；`echo` + `cat` 显示；`sed 's/Mountains/Hills/g'` 替换保存为 `mobydick.Lines-with-Hills.txt` 并显示 |
+| 文件行处理 | `file_row_processing.sh` 使用 `set -euo pipefail` 与 `input_text`/`rows_file`/`output_file` 变量；从 `rows.txt` 的 6 个行号提取对应行，输出到终端和 `post_processing_file.txt`，统计 `Processed lines: 6` |
 
 ## 作业6 要点
 
