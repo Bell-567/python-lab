@@ -11,6 +11,7 @@
 | `20244081112_杨俊堃_hw01.ipynb` | 作业1：Data Types, Functions and Conditionals |
 | `20244081112_杨俊堃_hw02.ipynb` | 作业2：列表，字典和类 |
 | `20244081112_杨俊堃_hw03.ipynb` | 作业3：NumPy、Matplotlib 与 pandas |
+| `20244081112_杨俊堃_hw04.ipynb` | 作业4：正则表达式与结构化网页数据 |
 | `20244081112_杨俊堃_hw06.ipynb` | 作业6：SQL 数据库 |
 | `20244081112_杨俊堃_exp01.ipynb` | 实验报告01：Python数据处理A |
 | `20244081112_杨俊堃_exp02.ipynb` | 实验报告02：NumPy、SciPy、Matplotlib 与 pandas 数据处理 |
@@ -46,6 +47,17 @@
 | pandas | 读入 150×5 的 `iris.csv`；用 `.loc` 更正索引 34、37 两行；新增 `Petal.Ratio`、`Sepal.Ratio`；保存 `iris_corrected.csv`；按 `Species` 一次聚合五个统计量（setosa 花瓣长宽比均值约 6.91，萼片比约 1.47） |
 
 所有随机过程固定种子 `2024`；图表直接在 Notebook 中显示。`iris.csv` 为 UCI Iris 原始数据（`iris.data` 版本），第 35、38 行的错误值与题面完全对应，`bezdekIris.data` 的更正结果也与题面一致。
+
+## 作业4 要点
+
+| 部分 | 内容与结论 |
+|---|---|
+| 正则 1–4 | 仅 ASCII 字母数字检查、`ab*`、`ab+`、`a.*b`（`re.DOTALL`）整串匹配 |
+| 正则 5–7 | IP 前导零删除（全零段保留一个 0）、单次替换交换空格/下划线、`yyyy-mm-dd` → `dd-mm-yyyy` |
+| 正则 8–12 | 找出 a/e 开头单词、`Road` → `Rd`、长度 ≥ 4 的单词、删除非字母数字、循环删除嵌套括号及内部内容 |
+| 网页检索 | `requests` + `BeautifulSoup(..., "html.parser")`；`retrieve_climate_table` 与 `list_climate_table_row_names` |
+| 实测页面 | 2026-12-15 访问 USClimateData（Madison、Boston）与 Weather2Travel（Madison、Harbin）；维基百科连接超时，按题面要求改用可访问页面并说明了异常 |
+| 异常测试 | 无气候表格返回 `None`；404 抛 `HTTPError`；无效域名抛 `RequestException`；非字符串抛 `TypeError` |
 
 ## 作业6 要点
 
