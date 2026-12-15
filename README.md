@@ -11,11 +11,15 @@
 | `20244081112_杨俊堃_hw01.ipynb` | 作业1：Data Types, Functions and Conditionals |
 | `20244081112_杨俊堃_hw02.ipynb` | 作业2：列表，字典和类 |
 | `20244081112_杨俊堃_hw03.ipynb` | 作业3：NumPy、Matplotlib 与 pandas |
+| `20244081112_杨俊堃_hw06.ipynb` | 作业6：SQL 数据库 |
 | `20244081112_杨俊堃_exp01.ipynb` | 实验报告01：Python数据处理A |
 | `20244081112_杨俊堃_exp02.ipynb` | 实验报告02：NumPy、SciPy、Matplotlib 与 pandas 数据处理 |
 | `20244081112_杨俊堃_exp03.ipynb` | 实验报告03：正则表达式与网络结构化数据 |
+| `20244081112_杨俊堃_exp05.ipynb` | 实验报告05：Docker 中的 PostgreSQL 联调记录（现场检查，不提交） |
 | `iris.csv` | 作业3 的输入数据（UCI Iris，150 行，第 35、38 行含题面所述错误值） |
 | `iris_corrected.csv` | 作业3 输出的更正与扩展数据，由 Notebook 生成 |
+| `Chinook_Sqlite.sqlite` | 作业6 使用的 Chinook SQLite 示例数据库（11 张表） |
+| `big10.db` | 作业6 热身题生成的 SQLite 数据库，由 Notebook 自动重建 |
 | `student_utils.py` | 实验4 第7题要求的工具模块，由 Notebook 自动生成 |
 | `exp01_data/` | 实验4 的文件读写产物，由 Notebook 自动生成 |
 
@@ -42,6 +46,20 @@
 | pandas | 读入 150×5 的 `iris.csv`；用 `.loc` 更正索引 34、37 两行；新增 `Petal.Ratio`、`Sepal.Ratio`；保存 `iris_corrected.csv`；按 `Species` 一次聚合五个统计量（setosa 花瓣长宽比均值约 6.91，萼片比约 1.47） |
 
 所有随机过程固定种子 `2024`；图表直接在 Notebook 中显示。`iris.csv` 为 UCI Iris 原始数据（`iris.data` 版本），第 35、38 行的错误值与题面完全对应，`bezdekIris.data` 的更正结果也与题面一致。
+
+## 作业6 要点
+
+| 题目 | 内容与结果 |
+|---|---|
+| 热身 1 | 用 `sqlite3` 创建 `big10.db` 及表 `t_big10west`（`ID`、`University`、`City`、`State`、`Founded` 五列，7 行） |
+| 热身 2 | `big10_correction` 保存 `UPDATE` 语句，把 ID 707 威斯康星大学的 `Founded` 由 1849 更正为 1848 |
+| 1 | `n_tables = 11`（查询 `sqlite_master`，排除 `sqlite_*` 内部表） |
+| 2 | `table_names` 为按名称排序的 11 个字符串表名列表 |
+| 3 | `list_album_ids_by_letter`：按 `Album.Title` 首字符匹配，忽略大小写，`a`/`A` 均返回 32 个 `AlbumId`；非法类型抛 `TypeError`，长度不为 1 抛 `ValueError` |
+| 4 | `list_song_ids_by_album_letter`：连接 `Track` 与 `Album`，按所属专辑标题首字符匹配，`a`/`A` 均返回 369 个 `TrackId` |
+| 5 | `total_cost_by_album_letter`：累加匹配歌曲的 `Track.UnitPrice`，`a`/`A` 均为 `366.31` |
+
+所有函数都附带正常输入、大小写等价、通配符字符和非法输入的测试用例。
 
 ## 实验报告01 要点
 
@@ -70,6 +88,28 @@
 | 3 | 用 `BeautifulSoup(html_doc, "html.parser")` 构建解析树；`find_all()` 取得两个 `class="course"` 段落和两个链接；`get_text()` 对比整页、单段落、单链接的文本差异 |
 
 本实验只解析题面内嵌的 HTML 字符串，不访问网络；所有匹配结果与解析结果均在 Notebook 中输出。
+
+## 实验报告05 要点
+
+实验 05 为**现场检查型**实验，题面要求两到三人一组连接小伙伴电脑 Docker 容器中的 PostgreSQL，并明确**不提交 ipynb**。本仓库中的 `exp05` Notebook 仅作本机联调记录：
+
+| 项目 | 内容 |
+|---|---|
+| 服务器端 | WSL2 Ubuntu 中的 Docker Engine 运行 `postgres:16`，容器名 `exp05-postgres`，端口映射 `5432:5432` |
+| 数据库参数 | 数据库 `testdb`、用户 `admin`、密码 `123456` |
+| 客户端 | `psycopg2` 连接后展示 `SELECT version()`、创建 `students` 表、插入 `("Tom", 95.5)` 并查询全表 |
+| 输出 | `PostgreSQL 16.16 ...` 版本信息与 `(1, 'Tom', 95.5)` 记录 |
+| 现场检查 | 把 `HOST` 改为小伙伴电脑的可达 IP（如 `100.64.157.109`）后重新运行 |
+
+容器带 `--restart unless-stopped`，WSL 重启后会自动拉起。启动命令：
+
+```bash
+docker run -d --name exp05-postgres --restart unless-stopped \
+  -e POSTGRES_DB=testdb -e POSTGRES_USER=admin -e POSTGRES_PASSWORD=123456 \
+  -p 5432:5432 postgres:16
+```
+
+> 本机联调通过 `127.0.0.1:5432` 完成；若要让小伙伴从 Tailscale 连接本机的这个容器，还需要在 Windows 防火墙中放行 TCP 5432。
 
 ## 运行环境
 
