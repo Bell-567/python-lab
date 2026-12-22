@@ -18,6 +18,7 @@
 | `20244081112_杨俊堃_exp02.ipynb` | 实验报告02：NumPy、SciPy、Matplotlib 与 pandas 数据处理 |
 | `20244081112_杨俊堃_exp03.ipynb` | 实验报告03：正则表达式与网络结构化数据 |
 | `20244081112_杨俊堃_exp05.ipynb` | 实验报告05：Docker 中的 PostgreSQL 联调记录（现场检查，不提交） |
+| `20244081112_杨俊堃_exp08.ipynb` | 实验报告08：PySpark 集群节点检查（现场检查，不提交） |
 | `iris.csv` | 作业3 的输入数据（UCI Iris，150 行，第 35、38 行含题面所述错误值） |
 | `iris_corrected.csv` | 作业3 输出的更正与扩展数据，由 Notebook 生成 |
 | `Chinook_Sqlite.sqlite` | 作业6 使用的 Chinook SQLite 示例数据库（11 张表） |
@@ -134,6 +135,20 @@ docker run -d --name exp05-postgres --restart unless-stopped \
 ```
 
 > 本机联调通过 `127.0.0.1:5432` 完成；若要让小伙伴从 Tailscale 连接本机的这个容器，还需要在 Windows 防火墙中放行 TCP 5432。
+
+## 实验报告08 要点
+
+实验 08 为**现场检查型**实验，题面要求在现场的 Spark Standalone 开发容器（Dev Container）中运行唯一的 Python 代码框，并明确**不提交 ipynb 文件**。本仓库中的 `exp08` Notebook 仅作本机验证记录，未纳入版本提交：
+
+| 项目 | 内容 |
+|---|---|
+| 集群拓扑 | 1 个 Master（`spark-master:7077`，Web UI `8080`）+ 2 个 Worker（`spark-worker-1`、`spark-worker-2`） |
+| 连接地址 | `SparkSession.builder.master("spark://spark-master:7077").appName("CheckWorkerCount")` |
+| 等待注册 | `wait_for_executors(expected=2, timeout=60, interval=2)` 轮询 Driver UI 的 `/api/v1/applications/<app_id>/executors`，直到非 Driver 的 Executor 数达到 2 |
+| 信息展示 | `get_cluster_info` 打印 Executor 数量、记录总数，以及每个 Executor 的 ID、Host、Active、内存、核数和 Driver 的 Host、核数 |
+| 断言 | 恰好 2 个 Executor、1 个 Driver，随后 `spark.stop()` |
+| 本机验证 | WSL2 Ubuntu 24.04 + OpenJDK 17 + PySpark 4.3.0；输出 `Executor/Driver 记录总数: 3`，两个 Executor 分别位于 `spark-worker-1`、`spark-worker-2`，均为 `Active: True`、2 核；Master Web UI 的 Worker 列表显示两个 Worker 均存活 |
+| 现场核对 | 在开发容器内重启内核并运行代码框，确认输出两个 Executor 与一个 Driver；如需核对 Worker，转发 8080 端口后打开 <http://localhost:8080/> |
 
 ## 运行环境
 
