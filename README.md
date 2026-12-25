@@ -18,6 +18,7 @@
 | `20244081112_杨俊堃_exp02.ipynb` | 实验报告02：NumPy、SciPy、Matplotlib 与 pandas 数据处理 |
 | `20244081112_杨俊堃_exp03.ipynb` | 实验报告03：正则表达式与网络结构化数据 |
 | `20244081112_杨俊堃_exp05.ipynb` | 实验报告05：Docker 中的 PostgreSQL 联调记录（现场检查，不提交） |
+| `20244081112_杨俊堃_exp07.ipynb` | 实验报告07：PyTorch CUDA 与 TensorBoard 现场检查（现场检查，不提交） |
 | `20244081112_杨俊堃_exp08.ipynb` | 实验报告08：PySpark 集群节点检查（现场检查，不提交） |
 | `iris.csv` | 作业3 的输入数据（UCI Iris，150 行，第 35、38 行含题面所述错误值） |
 | `iris_corrected.csv` | 作业3 输出的更正与扩展数据，由 Notebook 生成 |
@@ -135,6 +136,21 @@ docker run -d --name exp05-postgres --restart unless-stopped \
 ```
 
 > 本机联调通过 `127.0.0.1:5432` 完成；若要让小伙伴从 Tailscale 连接本机的这个容器，还需要在 Windows 防火墙中放行 TCP 5432。
+
+## 实验报告07 要点
+
+实验 07 为**现场检查型**实验，题面要求在配有 NVIDIA 显卡的电脑上现场运行唯一的 Python 代码框，由老师核对显卡名称、每轮输出和 TensorBoard 曲线，并明确**不提交 ipynb 文件**。本仓库中的 `exp07` Notebook 只收录题面代码框，未纳入版本提交：
+
+| 项目 | 内容 |
+|---|---|
+| 运行环境 | 需要支持 CUDA 的 `torch`、`torchvision` 和 `tensorboard`；首次运行自动下载 FashionMNIST 到 `data/` |
+| 设备检查 | `assert torch.cuda.is_available()` 在不支持 CUDA 的环境中直接报错；通过后打印显卡名称与 `torch.version.cuda` |
+| 数据集 | FashionMNIST：训练集 60000 张、测试集 10000 张，28×28 灰度图，经 `transforms.ToTensor()` 读入；`DataLoader` 批大小 256（打乱）/ 512 |
+| 模型与训练 | `Flatten → Linear(784, 128) → ReLU → Linear(128, 10)` 移至 `cuda`；`CrossEntropyLoss` + `Adam(lr=0.001)`，训练 5 个 epoch，每轮结束后在测试集上计算准确率 |
+| TensorBoard | `SummaryWriter("runs/exp07_<时间戳>")` 记录 `Loss/train` 与 `Accuracy/test` 两个标量，每轮 `flush()`，结束后 `close()`；查看命令 `tensorboard --logdir=runs`（默认 <http://localhost:6006>） |
+| 本机限制 | 本机为 HP ProBook 440 G11（Intel Core Ultra 5 125H + Intel Arc 集成显卡），**没有 NVIDIA 显卡**，`torch.cuda.is_available()` 为 `False`，无法在本机完成 CUDA 现场检查 |
+| 本机 CPU 验证 | 仅为验证代码逻辑，把设备选择改为 CPU 后完整跑通 5 个 epoch（Python 3.9、torch 2.3.0+cpu、torchvision 0.18.0+cpu）：train loss 0.6741 → 0.3629，test accuracy 82.54% → 86.20%；用 TensorBoard `EventAccumulator` 回读事件文件，确认 `Loss/train`、`Accuracy/test` 各有 5 个 step 已写入 |
+| 现场核对 | 在配有 NVIDIA 显卡的机器上打开 Notebook 运行该代码框，确认打印显卡名称与 CUDA 版本、5 轮 loss/accuracy 输出，再用 TensorBoard 查看两条曲线 |
 
 ## 实验报告08 要点
 
